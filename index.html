@@ -13,13 +13,13 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Barlow+Condensed:wght@700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .font-bengali {
-      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-family: 'Anek Bangla', sans-serif;
     }
     .checkerboard {
       background-color: #f3f4f6;
@@ -64,11 +64,9 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <button id="btnInstall" type="button" title="Install App (PWA)" aria-label="Install App" class="w-9 h-9 inline-flex items-center justify-center text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
-        <i data-lucide="smartphone" class="w-4 h-4"></i>
-      </button>
-      <button id="btnReset" type="button" title="Reset" aria-label="Reset" class="w-9 h-9 inline-flex items-center justify-center text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
-        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+      <button id="btnQuoteMode" type="button" title="Open Quote Maker" class="h-9 px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+        <i data-lucide="quote" class="w-3.5 h-3.5"></i>
+        <span id="btnQuoteModeLabel">Quote Maker</span>
       </button>
       <button id="btnDownload" type="button" title="Download HD PNG" aria-label="Download HD PNG" class="w-9 h-9 inline-flex items-center justify-center text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition">
         <i data-lucide="download" class="w-4 h-4"></i>
@@ -82,12 +80,12 @@
     <!-- Left Sidebar: Controls -->
     <aside class="w-full lg:w-[420px] xl:w-[450px] bg-white border-r border-slate-200 flex flex-col lg:h-[calc(100vh-57px)]">
       <!-- Tabs -->
-      <nav class="grid grid-cols-3 border-b border-slate-200 bg-slate-50/95 backdrop-blur p-1.5 gap-1 sticky top-[57px] z-20 shrink-0">
+      <nav id="tabsNav" class="grid grid-cols-3 border-b border-slate-200 bg-slate-50/95 backdrop-blur p-1.5 gap-1 sticky top-[57px] z-20 shrink-0">
         <button data-tab="content" class="tab-btn active-tab flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition bg-white text-red-600 shadow-sm">
           <i data-lucide="type" class="w-3.5 h-3.5"></i>
           <span>Text</span>
         </button>
-        <button data-tab="media" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+        <button id="tabMediaBtn" data-tab="media" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
           <i data-lucide="image" class="w-3.5 h-3.5"></i>
           <span>Main Image</span>
         </button>
@@ -102,38 +100,76 @@
 
         <!-- TAB 1: CONTENT / TEXT -->
         <section id="panel-content" class="tab-panel space-y-4">
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="inputHeadline" class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Headline</label>
-              <span class="text-[11px] text-slate-400">Supports Bengali &amp; English</span>
+          <div id="newsTextFields" class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="inputHeadline" class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Headline</label>
+                <span class="text-[11px] text-slate-400">Supports Bengali &amp; English</span>
+              </div>
+              <textarea id="inputHeadline" rows="4" class="font-bengali w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500" placeholder="এখানে খবরের শিরোনাম লিখুন..."></textarea>
             </div>
-            <textarea id="inputHeadline" rows="4" class="font-bengali w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500" placeholder="এখানে খবরের শিরোনাম লিখুন..."></textarea>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700">Font Size</span>
+                  <span id="valFontSize" class="text-slate-500 font-mono">56px</span>
+                </div>
+                <input id="rangeFontSize" type="range" min="36" max="96" value="56" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700">Line Height</span>
+                  <span id="valLineHeight" class="text-slate-500 font-mono">1.18</span>
+                </div>
+                <input id="rangeLineHeight" type="range" min="1.0" max="1.6" step="0.02" value="1.18" class="w-full" />
+              </div>
+            </div>
           </div>
 
-          <div>
-            <span class="block text-xs font-semibold text-slate-700 mb-1.5">Font Family</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-font="Hind Siliguri" class="font-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600" style="font-family: 'Hind Siliguri', sans-serif;">Hind Siliguri</button>
-              <button type="button" data-font="Noto Sans Bengali" class="font-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50" style="font-family: 'Noto Sans Bengali', sans-serif;">Noto Sans Bengali</button>
-              <button type="button" data-font="Anek Bangla" class="font-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50" style="font-family: 'Anek Bangla', sans-serif;">Anek Bangla</button>
-              <button type="button" data-font="Inter" class="font-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50" style="font-family: 'Inter', sans-serif;">Inter (English)</button>
+          <div id="quoteTextFields" class="hidden space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="inputQuoteText" class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Quote</label>
+                <span class="text-[11px] text-slate-400">Supports Bengali &amp; English</span>
+              </div>
+              <textarea id="inputQuoteText" rows="4" class="font-bengali w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600" placeholder="এখানে মানুষের মন্তব্য বসবে।"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputQuoteAuthor" class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">Writer Name</label>
+                <input id="inputQuoteAuthor" type="text" class="font-bengali w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600" placeholder="রাইটারের নাম" />
+              </div>
+              <div>
+                <label for="inputQuoteRole" class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">Position</label>
+                <input id="inputQuoteRole" type="text" class="font-bengali w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600" placeholder="রাইটারের পজিশন" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700">Quote Size</span>
+                  <span id="valQuoteFontSize" class="text-slate-500 font-mono">82px</span>
+                </div>
+                <input id="rangeQuoteFontSize" type="range" min="44" max="110" value="82" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700">Line Height</span>
+                  <span id="valQuoteLineHeight" class="text-slate-500 font-mono">1.22</span>
+                </div>
+                <input id="rangeQuoteLineHeight" type="range" min="1.0" max="1.6" step="0.02" value="1.22" class="w-full" />
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-slate-700">Font Size</span>
-                <span id="valFontSize" class="text-slate-500 font-mono">64px</span>
-              </div>
-              <input id="rangeFontSize" type="range" min="36" max="96" value="64" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="font-medium text-slate-700">Line Height</span>
-                <span id="valLineHeight" class="text-slate-500 font-mono">1.18</span>
-              </div>
-              <input id="rangeLineHeight" type="range" min="1.0" max="1.6" step="0.02" value="1.18" class="w-full" />
+          <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+            <span class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Kagoj Branding</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-brand-lang="en" class="brand-lang-btn py-1.5 px-2 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600">English (KAGOJ)</button>
+              <button data-brand-lang="bn" class="brand-lang-btn font-bengali py-1.5 px-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">বাংলা (কাগজ)</button>
             </div>
           </div>
         </section>
@@ -190,69 +226,66 @@
         </section>
 
         <!-- TAB 3: STYLE & PRESETS -->
-        <section id="panel-style" class="tab-panel hidden space-y-4">
+        <section id="panel-style" class="tab-panel hidden space-y-3">
           <div>
-            <span class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Quick Themes</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button data-preset="rokeya" class="preset-btn text-left p-2.5 rounded-xl border border-red-200 bg-red-50/50 hover:bg-red-50 transition">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3.5 h-3.5 rounded-full bg-[#DF1B22]"></span>
-                  <span class="text-xs font-semibold text-slate-800">Crimson Grid</span>
-                </div>
-                <p class="text-[11px] text-slate-500">Reference card style</p>
+            <span class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Quick Themes</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-preset="rokeya" class="preset-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg border border-red-200 bg-red-50/50 hover:bg-red-50 transition">
+                <span class="w-3.5 h-3.5 rounded-full bg-[#DF1B22]"></span>
+                <span class="text-[11px] font-semibold text-slate-800 leading-none">Crimson</span>
               </button>
-              <button data-preset="dark" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3.5 h-3.5 rounded-full bg-slate-900"></span>
-                  <span class="text-xs font-semibold text-slate-800">Night Bulletin</span>
-                </div>
-                <p class="text-[11px] text-slate-500">Dark charcoal &amp; red</p>
+              <button data-preset="dark" class="preset-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                <span class="w-3.5 h-3.5 rounded-full bg-slate-900"></span>
+                <span class="text-[11px] font-semibold text-slate-800 leading-none">Night</span>
               </button>
-              <button data-preset="navy" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3.5 h-3.5 rounded-full bg-blue-900"></span>
-                  <span class="text-xs font-semibold text-slate-800">Editorial Navy</span>
-                </div>
-                <p class="text-[11px] text-slate-500">Deep blue collage</p>
+              <button data-preset="navy" class="preset-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                <span class="w-3.5 h-3.5 rounded-full bg-blue-900"></span>
+                <span class="text-[11px] font-semibold text-slate-800 leading-none">Navy</span>
               </button>
-              <button data-preset="emerald" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="w-3.5 h-3.5 rounded-full bg-emerald-800"></span>
-                  <span class="text-xs font-semibold text-slate-800">Emerald Press</span>
-                </div>
-                <p class="text-[11px] text-slate-500">Forest green accent</p>
+              <button data-preset="emerald" class="preset-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-800"></span>
+                <span class="text-[11px] font-semibold text-slate-800 leading-none">Emerald</span>
               </button>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 space-y-3">
-            <span class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Card Format</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button data-ratio="4:5" class="ratio-btn py-2 px-2 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600">4:5 Portrait</button>
-              <button data-ratio="1:1" class="ratio-btn py-2 px-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">1:1 Square</button>
+          <div id="quoteStyleControls" class="hidden pt-2.5 border-t border-slate-100 space-y-1.5">
+            <span class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Quote Layout</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-quote-style="classic" class="quote-style-btn py-1.5 px-1 rounded-lg border text-[11px] font-semibold bg-emerald-700 text-white border-emerald-700">Classic</button>
+              <button data-quote-style="accent-bar" class="quote-style-btn py-1.5 px-1 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Left Bar</button>
+              <button data-quote-style="centered" class="quote-style-btn py-1.5 px-1 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Centered</button>
+              <button data-quote-style="framed" class="quote-style-btn py-1.5 px-1 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Framed</button>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 space-y-3">
-            <span class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Top Transition Style</span>
-            <button data-torn="fade" class="torn-btn w-full py-2.5 px-3 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600">Smooth Gradient Fade</button>
+          <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+            <span class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Card Format</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-ratio="4:5" class="ratio-btn py-1.5 px-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">4:5 Portrait</button>
+              <button data-ratio="1:1" class="ratio-btn py-1.5 px-2 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600">1:1 Square</button>
+            </div>
+          </div>
 
-            <span class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider pt-1">Torn Edge Variations</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button data-torn="wave" class="torn-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Organic Wave</button>
-              <button data-torn="slant" class="torn-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Diagonal Rip</button>
+
+          <div id="newsTransitionControls" class="pt-2.5 border-t border-slate-100 space-y-2">
+            <span class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider">Top Transition &amp; Torn Edge</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-torn="fade" class="torn-btn py-1.5 px-1.5 rounded-lg border text-[11px] font-semibold bg-red-600 text-white border-red-600">Smooth Fade</button>
+              <button data-torn="wave" class="torn-btn py-1.5 px-1.5 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Organic Wave</button>
+              <button data-torn="slant" class="torn-btn py-1.5 px-1.5 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Diagonal Rip</button>
             </div>
 
-            <div class="pt-1 space-y-2.5">
+            <div class="pt-0.5 space-y-2">
               <div>
-                <div class="flex justify-between text-xs mb-1">
+                <div class="flex justify-between text-xs mb-0.5">
                   <span class="text-slate-600">Image Start Height</span>
                   <span id="valSplitY" class="font-mono text-slate-500">42%</span>
                 </div>
                 <input id="rangeSplitY" type="range" min="32" max="64" value="42" class="w-full" />
               </div>
               <div id="fadeSoftnessWrap">
-                <div class="flex justify-between text-xs mb-1">
+                <div class="flex justify-between text-xs mb-0.5">
                   <span class="text-slate-600">Fade Softness</span>
                   <span id="valFadeSoftness" class="font-mono text-slate-500">320px</span>
                 </div>
@@ -262,13 +295,15 @@
           </div>
         </section>
 
+        </section>
+
       </div>
     </aside>
 
     <!-- Right Preview Area -->
     <section class="flex-1 checkerboard flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-auto">
       <div id="dropZone" class="relative shadow-2xl overflow-hidden bg-white max-w-full flex items-center justify-center" style="max-height: calc(100vh - 105px);">
-        <canvas id="cardCanvas" class="block max-w-full max-h-[calc(100vh-110px)] w-auto h-auto cursor-grab active:cursor-grabbing"></canvas>
+        <canvas id="cardCanvas" class="block max-w-full max-h-[calc(100vh-110px)] w-auto h-auto"></canvas>
       </div>
     </section>
 
@@ -278,29 +313,6 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastMsg">Saved!</span>
-  </div>
-
-  <!-- PWA Install Guide Modal -->
-  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
-          </div>
-          <h2 class="text-sm font-bold text-slate-900">Add KAGOJ to Home Screen</h2>
-        </div>
-        <button id="btnCloseInstall" type="button" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-        <p><strong class="text-slate-800">Android (Chrome):</strong> Tap the <span class="font-semibold">⋮</span> menu and choose <span class="font-semibold">Add to Home screen</span> or <span class="font-semibold">Install app</span>.</p>
-        <p><strong class="text-slate-800">iPhone / iPad (Safari):</strong> Tap the <span class="font-semibold">Share</span> icon at the bottom and select <span class="font-semibold">Add to Home Screen</span>.</p>
-        <p class="text-[11px] text-slate-400 pt-1 border-t border-slate-100">Tip: Host this single HTML file on any HTTPS link (e.g. GitHub Pages or Netlify) for 1-tap native PWA installation.</p>
-      </div>
-      <button id="btnInstallOk" type="button" class="w-full py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition">Got it</button>
-    </div>
   </div>
 
   <script>
@@ -370,44 +382,29 @@
       } catch (e) {}
     })();
 
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    const installModal = document.getElementById('installModal');
-    document.getElementById('btnInstall').addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        installModal.classList.remove('hidden');
-        installModal.classList.add('flex');
-      }
-    });
-    document.getElementById('btnCloseInstall').addEventListener('click', () => {
-      installModal.classList.add('hidden');
-      installModal.classList.remove('flex');
-    });
-    document.getElementById('btnInstallOk').addEventListener('click', () => {
-      installModal.classList.add('hidden');
-      installModal.classList.remove('flex');
-    });
-
-    const STORAGE_KEY = 'kagoj_news_card_v8';
+    const STORAGE_KEY = 'kagoj_news_card_v11';
 
     const DEFAULT_STATE = {
-      ratio: '4:5',
+      mode: 'news',
+      ratio: '1:1',
+      brandLang: 'en',
       headline: '',
-      fontFamily: 'Hind Siliguri',
-      fontSize: 64,
+      fontFamily: 'Anek Bangla',
+      fontSize: 56,
       lineHeight: 1.18,
+      quoteText: '',
+      quoteAuthor: '',
+      quoteRole: '',
+      quoteFontSize: 82,
+      quoteLineHeight: 1.22,
+      quoteAccentColor: '#065F46',
+      quoteStyle: 'classic',
+      quoteBgColor: '#FFFFFF',
+      quoteTextColor: '#111111',
       headlineColor: '#D91B22',
       accentColor: '#DF1B22',
       topBgColor: '#FAFAFA',
-      splitPercent: 42,
+      splitPercent: 44,
       fadeSoftness: 320,
       tornStyle: 'fade',
       subjectScale: 100,
@@ -418,7 +415,7 @@
     let state = { ...DEFAULT_STATE };
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) { state = { ...DEFAULT_STATE, ...JSON.parse(saved) }; if (!['fade', 'wave', 'slant'].includes(state.tornStyle)) state.tornStyle = 'fade'; }
+      if (saved) { state = { ...DEFAULT_STATE, ...JSON.parse(saved) }; state.fontFamily = 'Anek Bangla'; if (!['fade', 'wave', 'slant'].includes(state.tornStyle)) state.tornStyle = 'fade'; }
     } catch (e) {}
 
     let subjectImg = null;
@@ -439,6 +436,13 @@
       valFontSize: document.getElementById('valFontSize'),
       rangeLineHeight: document.getElementById('rangeLineHeight'),
       valLineHeight: document.getElementById('valLineHeight'),
+      inputQuoteText: document.getElementById('inputQuoteText'),
+      inputQuoteAuthor: document.getElementById('inputQuoteAuthor'),
+      inputQuoteRole: document.getElementById('inputQuoteRole'),
+      rangeQuoteFontSize: document.getElementById('rangeQuoteFontSize'),
+      valQuoteFontSize: document.getElementById('valQuoteFontSize'),
+      rangeQuoteLineHeight: document.getElementById('rangeQuoteLineHeight'),
+      valQuoteLineHeight: document.getElementById('valQuoteLineHeight'),
       fileSubject: document.getElementById('fileSubject'),
       btnClearSubject: document.getElementById('btnClearSubject'),
       rangeSubjectScale: document.getElementById('rangeSubjectScale'),
@@ -454,18 +458,50 @@
       fadeSoftnessWrap: document.getElementById('fadeSoftnessWrap')
     };
 
+    function syncModeUI() {
+      const isQuote = state.mode === 'quote';
+      const btnQuote = document.getElementById('btnQuoteMode');
+      const btnLabel = document.getElementById('btnQuoteModeLabel');
+      const tabsNav = document.getElementById('tabsNav');
+      const tabMediaBtn = document.getElementById('tabMediaBtn');
+
+      document.getElementById('newsTextFields').classList.toggle('hidden', isQuote);
+      document.getElementById('quoteTextFields').classList.toggle('hidden', !isQuote);
+      document.getElementById('newsTransitionControls').classList.toggle('hidden', isQuote);
+      document.getElementById('quoteStyleControls').classList.toggle('hidden', !isQuote);
+
+      if (isQuote) {
+        tabMediaBtn.classList.add('hidden');
+        tabsNav.classList.remove('grid-cols-3');
+        tabsNav.classList.add('grid-cols-2');
+        if (!document.getElementById('panel-media').classList.contains('hidden')) {
+          document.querySelector('.tab-btn[data-tab="content"]').click();
+        }
+        btnQuote.className = 'h-9 px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition';
+        btnLabel.textContent = 'News Card';
+      } else {
+        tabMediaBtn.classList.remove('hidden');
+        tabsNav.classList.remove('grid-cols-2');
+        tabsNav.classList.add('grid-cols-3');
+        btnQuote.className = 'h-9 px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition';
+        btnLabel.textContent = 'Quote Maker';
+      }
+    }
+
     function syncInputsFromState() {
+      syncModeUI();
       els.inputHeadline.value = state.headline;
-      document.querySelectorAll('.font-btn').forEach(btn => {
-        const active = btn.dataset.font === state.fontFamily;
-        btn.className = active
-          ? 'font-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600'
-          : 'font-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
-      });
       els.rangeFontSize.value = state.fontSize;
       els.valFontSize.textContent = state.fontSize + 'px';
       els.rangeLineHeight.value = state.lineHeight;
       els.valLineHeight.textContent = Number(state.lineHeight).toFixed(2);
+      els.inputQuoteText.value = state.quoteText;
+      els.inputQuoteAuthor.value = state.quoteAuthor;
+      els.inputQuoteRole.value = state.quoteRole;
+      els.rangeQuoteFontSize.value = state.quoteFontSize;
+      els.valQuoteFontSize.textContent = state.quoteFontSize + 'px';
+      els.rangeQuoteLineHeight.value = state.quoteLineHeight;
+      els.valQuoteLineHeight.textContent = Number(state.quoteLineHeight).toFixed(2);
       els.rangeSubjectScale.value = state.subjectScale;
       els.valSubjectScale.textContent = state.subjectScale + '%';
       els.rangeSubjectX.value = state.subjectX;
@@ -481,21 +517,30 @@
       document.querySelectorAll('.ratio-btn').forEach(btn => {
         const active = btn.dataset.ratio === state.ratio;
         btn.className = active
-          ? 'ratio-btn py-2 px-2 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600'
-          : 'ratio-btn py-2 px-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+          ? 'ratio-btn py-1.5 px-2 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600'
+          : 'ratio-btn py-1.5 px-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      });
+
+      document.querySelectorAll('.quote-style-btn').forEach(btn => {
+        const active = btn.dataset.quoteStyle === state.quoteStyle;
+        btn.className = active
+          ? 'quote-style-btn py-1.5 px-1 rounded-lg border text-[11px] font-semibold bg-emerald-700 text-white border-emerald-700'
+          : 'quote-style-btn py-1.5 px-1 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      });
+
+    document.querySelectorAll('.brand-lang-btn').forEach(btn => {
+        const active = btn.dataset.brandLang === state.brandLang;
+        const extra = btn.dataset.brandLang === 'bn' ? ' font-bengali' : '';
+        btn.className = active
+          ? `brand-lang-btn${extra} py-1.5 px-2 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600`
+          : `brand-lang-btn${extra} py-1.5 px-2 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50`;
       });
 
       document.querySelectorAll('.torn-btn').forEach(btn => {
         const active = btn.dataset.torn === state.tornStyle;
-        if (btn.dataset.torn === 'fade') {
-          btn.className = active
-            ? 'torn-btn w-full py-2.5 px-3 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600'
-            : 'torn-btn w-full py-2.5 px-3 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
-        } else {
-          btn.className = active
-            ? 'torn-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-red-600 text-white border-red-600'
-            : 'torn-btn py-2 px-2.5 rounded-lg border text-xs font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
-        }
+        btn.className = active
+          ? 'torn-btn py-1.5 px-1.5 rounded-lg border text-[11px] font-semibold bg-red-600 text-white border-red-600'
+          : 'torn-btn py-1.5 px-1.5 rounded-lg border text-[11px] font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
       });
     }
 
@@ -623,9 +668,9 @@
       return points;
     }
 
-    function drawKagojEmblem(cx, cy, radius) {
+    function drawKagojEmblem(cx, cy, radius, colorOverride = null) {
       ctx.save();
-      ctx.fillStyle = state.accentColor;
+      ctx.fillStyle = colorOverride || state.accentColor;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
@@ -779,11 +824,257 @@
       }
     }
 
+    function drawQuoteMark(x, y, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      const gW = size * 0.42;
+      const gap = size * 0.14;
+      for (let i = 0; i < 2; i++) {
+        const qx = x + i * (gW + gap);
+        ctx.beginPath();
+        ctx.moveTo(qx, y);
+        ctx.lineTo(qx + gW, y);
+        ctx.lineTo(qx + gW, y + size * 0.56);
+        ctx.quadraticCurveTo(qx + gW, y + size * 0.96, qx + gW * 0.04, y + size);
+        ctx.lineTo(qx + gW * 0.04, y + size * 0.78);
+        ctx.quadraticCurveTo(qx + gW * 0.48, y + size * 0.74, qx + gW * 0.48, y + size * 0.52);
+        ctx.lineTo(qx, y + size * 0.52);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderQuoteCard(w, h) {
+      const padX = 104;
+      const bg = state.quoteBgColor || '#FFFFFF';
+      const isDark = (hexToRgb(bg).r + hexToRgb(bg).g + hexToRgb(bg).b) / 3 < 128;
+      const textColor = state.quoteTextColor || (isDark ? '#F8FAFC' : '#111111');
+      const roleColor = isDark ? 'rgba(248, 250, 252, 0.66)' : '#525252';
+      const emblemColor = state.quoteAccentColor || '#065F46';
+      const qStyle = state.quoteStyle || 'classic';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle low-opacity grid pattern
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.028)';
+      ctx.lineWidth = 1.25;
+      const step = 54;
+      for (let x = step; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Top-left branding
+      const headerY = 92;
+      const radius = 26;
+      drawKagojEmblem(padX + radius, headerY + radius, radius, emblemColor);
+      const textX = padX + radius * 2 + 16;
+      ctx.save();
+      ctx.fillStyle = isDark ? '#F8FAFC' : '#141414';
+      ctx.textAlign = 'left';
+      if (state.brandLang === 'bn') {
+        ctx.font = '800 45px "Anek Bangla", sans-serif';
+        ctx.textBaseline = 'alphabetic';
+        const bm = ctx.measureText('কাগজ');
+        const bOffset = (bm.actualBoundingBoxAscent - bm.actualBoundingBoxDescent) / 2;
+        ctx.fillText('কাগজ', textX, headerY + radius + bOffset);
+      } else {
+        ctx.font = '800 48px "Barlow Condensed", sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KAGOJ', textX, headerY + radius + 2);
+      }
+      ctx.restore();
+
+      const quoteStr = state.quoteText.trim() ? state.quoteText : 'এখানে মানুষের মন্তব্য বসবে।';
+      const authorStr = state.quoteAuthor.trim() ? state.quoteAuthor : 'রাইটারের নাম';
+      const roleStr = state.quoteRole.trim() ? state.quoteRole : 'রাইটারের পজিশন';
+
+      if (qStyle === 'centered') {
+        // Centered editorial quote layout
+        drawQuoteMark(w / 2 - 52, 230, 82, emblemColor);
+
+        ctx.save();
+        ctx.fillStyle = textColor;
+        if (!state.quoteText.trim()) ctx.globalAlpha = 0.35;
+        ctx.font = `800 ${state.quoteFontSize}px "Anek Bangla", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const qLines = getWrappedLines(quoteStr, w - padX * 2);
+        const qLineStep = state.quoteFontSize * state.quoteLineHeight;
+        const totalQuoteH = qLines.length * qLineStep;
+        const quoteStartY = Math.max(350, (h - totalQuoteH) * 0.48);
+        qLines.forEach((line, idx) => {
+          ctx.fillText(line, w / 2, quoteStartY + idx * qLineStep);
+        });
+        ctx.restore();
+
+        // Centered divider + writer name & position
+        const footerY = h - 205;
+        ctx.save();
+        ctx.fillStyle = emblemColor;
+        ctx.fillRect(w / 2 - 36, footerY - 26, 72, 4);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = textColor;
+        if (!state.quoteAuthor.trim()) ctx.globalAlpha = 0.38;
+        ctx.font = '700 32px "Anek Bangla", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(authorStr, w / 2, footerY);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = roleColor;
+        if (!state.quoteRole.trim()) ctx.globalAlpha = 0.42;
+        ctx.font = '500 22px "Anek Bangla", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(roleStr, w / 2, footerY + 40);
+        ctx.restore();
+      } else if (qStyle === 'framed') {
+        // Framed editorial quote card
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(54, 54, w - 108, h - 108, 28);
+        ctx.stroke();
+        ctx.restore();
+
+        drawQuoteMark(w - padX - 134, 96, 92, emblemColor);
+
+        ctx.save();
+        ctx.fillStyle = textColor;
+        if (!state.quoteText.trim()) ctx.globalAlpha = 0.35;
+        ctx.font = `800 ${state.quoteFontSize}px "Anek Bangla", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const qLines = getWrappedLines(quoteStr, w - padX * 2);
+        const qLineStep = state.quoteFontSize * state.quoteLineHeight;
+        const totalQuoteH = qLines.length * qLineStep;
+        const quoteStartY = Math.max(265, Math.min(355, (h - totalQuoteH) * 0.43));
+        qLines.forEach((line, idx) => {
+          ctx.fillText(line, padX, quoteStartY + idx * qLineStep);
+        });
+        ctx.restore();
+
+        const footerBaseY = h - 208;
+        ctx.save();
+        ctx.fillStyle = emblemColor;
+        ctx.fillRect(padX, footerBaseY - 22, 52, 4);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = textColor;
+        if (!state.quoteAuthor.trim()) ctx.globalAlpha = 0.38;
+        ctx.font = '700 32px "Anek Bangla", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(authorStr, padX, footerBaseY);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = roleColor;
+        if (!state.quoteRole.trim()) ctx.globalAlpha = 0.42;
+        ctx.font = '500 22px "Anek Bangla", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(roleStr, padX, footerBaseY + 40);
+        ctx.restore();
+      } else {
+        // Classic or Accent Bar layout
+        drawQuoteMark(w - padX - 144, 90, 102, qStyle === 'accent-bar' ? emblemColor : (isDark ? '#F8FAFC' : '#0A0A0A'));
+
+        const barPad = qStyle === 'accent-bar' ? 34 : 0;
+        ctx.save();
+        ctx.font = `800 ${state.quoteFontSize}px "Anek Bangla", sans-serif`;
+        const qLines = getWrappedLines(quoteStr, w - padX * 2 - barPad);
+        const qLineStep = state.quoteFontSize * state.quoteLineHeight;
+        const totalQuoteH = qLines.length * qLineStep;
+        const quoteStartY = Math.max(265, Math.min(355, (h - totalQuoteH) * 0.43));
+
+        if (qStyle === 'accent-bar') {
+          ctx.fillStyle = emblemColor;
+          ctx.beginPath();
+          ctx.roundRect(padX, quoteStartY + 8, 9, Math.max(60, totalQuoteH - 22), 5);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = textColor;
+        if (!state.quoteText.trim()) ctx.globalAlpha = 0.35;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        qLines.forEach((line, idx) => {
+          ctx.fillText(line, padX + barPad, quoteStartY + idx * qLineStep);
+        });
+        ctx.restore();
+
+        // Bottom-left Writer Name & Position with clean hierarchy
+        const footerBaseY = h - 208;
+        ctx.save();
+        ctx.fillStyle = emblemColor;
+        ctx.fillRect(padX, footerBaseY - 22, 52, 4);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = textColor;
+        if (!state.quoteAuthor.trim()) ctx.globalAlpha = 0.38;
+        ctx.font = '700 32px "Anek Bangla", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(authorStr, padX, footerBaseY);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = roleColor;
+        if (!state.quoteRole.trim()) ctx.globalAlpha = 0.42;
+        ctx.font = '500 22px "Anek Bangla", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(roleStr, padX, footerBaseY + 40);
+        ctx.restore();
+
+        // Bottom-right 6x10 dot matrix
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.32)';
+        const cols = 6, rows = 10;
+        const gapX = 24, gapY = 25;
+        const gridStartX = w - padX - (cols - 1) * gapX;
+        const gridStartY = h - 102 - (rows - 1) * gapY;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.beginPath();
+            ctx.arc(gridStartX + c * gapX, gridStartY + r * gapY, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
     function renderCard() {
       const { w, h } = RATIOS[state.ratio];
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
+      }
+
+      if (state.mode === 'quote') {
+        renderQuoteCard(w, h);
+        return;
       }
 
       const padX = 68;
@@ -867,10 +1158,18 @@
       const textX = padX + radius * 2 + 16;
 
       ctx.fillStyle = isDarkTop ? '#F8FAFC' : '#141414';
-      ctx.font = '800 48px "Barlow Condensed", sans-serif';
-      ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
-      ctx.fillText('KAGOJ', textX, headerY + radius + 2);
+      if (state.brandLang === 'bn') {
+        ctx.font = '800 45px "Anek Bangla", sans-serif';
+        ctx.textBaseline = 'alphabetic';
+        const bm = ctx.measureText('কাগজ');
+        const bOffset = (bm.actualBoundingBoxAscent - bm.actualBoundingBoxDescent) / 2;
+        ctx.fillText('কাগজ', textX, headerY + radius + bOffset);
+      } else {
+        ctx.font = '800 48px "Barlow Condensed", sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KAGOJ', textX, headerY + radius + 2);
+      }
       ctx.restore();
 
       // Headline
@@ -879,7 +1178,7 @@
       ctx.save();
       ctx.fillStyle = state.headlineColor;
       if (!state.headline.trim()) ctx.globalAlpha = 0.35;
-      ctx.font = `700 ${state.fontSize}px "${state.fontFamily}", "Noto Sans Bengali", sans-serif`;
+      ctx.font = `700 ${state.fontSize}px "Anek Bangla", sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       const lines = getWrappedLines(displayHeadline, w - padX * 2);
@@ -914,16 +1213,17 @@
     }
 
     bindInput(els.inputHeadline, 'headline');
-    document.querySelectorAll('.font-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.fontFamily = btn.dataset.font;
-        syncInputsFromState();
-        saveState();
-        renderCard();
-      });
-    });
     bindInput(els.rangeFontSize, 'fontSize', Number, () => {
       els.valFontSize.textContent = state.fontSize + 'px';
+    });
+    bindInput(els.inputQuoteText, 'quoteText');
+    bindInput(els.inputQuoteAuthor, 'quoteAuthor');
+    bindInput(els.inputQuoteRole, 'quoteRole');
+    bindInput(els.rangeQuoteFontSize, 'quoteFontSize', Number, () => {
+      els.valQuoteFontSize.textContent = state.quoteFontSize + 'px';
+    });
+    bindInput(els.rangeQuoteLineHeight, 'quoteLineHeight', Number, () => {
+      els.valQuoteLineHeight.textContent = Number(state.quoteLineHeight).toFixed(2);
     });
     bindInput(els.rangeLineHeight, 'lineHeight', Number, () => {
       els.valLineHeight.textContent = Number(state.lineHeight).toFixed(2);
@@ -960,6 +1260,24 @@
       });
     });
 
+    document.querySelectorAll('.quote-style-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.quoteStyle = btn.dataset.quoteStyle;
+        syncInputsFromState();
+        saveState();
+        renderCard();
+      });
+    });
+
+    document.querySelectorAll('.brand-lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.brandLang = btn.dataset.brandLang;
+        syncInputsFromState();
+        saveState();
+        renderCard();
+      });
+    });
+
     document.querySelectorAll('.torn-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.tornStyle = btn.dataset.torn;
@@ -976,11 +1294,24 @@
       emerald: { topBgColor: '#F9FAF8', accentColor: '#065F46', headlineColor: '#065F46' }
     };
 
+    const QUOTE_PRESETS = {
+      rokeya: { quoteBgColor: '#FFFFFF', quoteAccentColor: '#DF1B22', quoteTextColor: '#111111' },
+      dark: { quoteBgColor: '#111827', quoteAccentColor: '#DC2626', quoteTextColor: '#FFFFFF' },
+      navy: { quoteBgColor: '#FFFFFF', quoteAccentColor: '#1E3A8A', quoteTextColor: '#111111' },
+      emerald: { quoteBgColor: '#FFFFFF', quoteAccentColor: '#065F46', quoteTextColor: '#111111' }
+    };
+
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const p = PRESETS[btn.dataset.preset];
-        if (!p) return;
-        Object.assign(state, p);
+        if (state.mode === 'quote') {
+          const qp = QUOTE_PRESETS[btn.dataset.preset];
+          if (!qp) return;
+          Object.assign(state, qp);
+        } else {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+        }
         syncInputsFromState();
         saveState();
         renderCard();
@@ -1057,58 +1388,22 @@
       renderCard();
     });
 
-    let isDragging = false;
-    let dragStart = { x: 0, y: 0, sx: 0, sy: 0 };
-
-    function getCanvasCoords(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: (clientX - rect.left) * (canvas.width / rect.width),
-        y: (clientY - rect.top) * (canvas.height / rect.height)
-      };
-    }
-
-    canvas.addEventListener('pointerdown', e => {
-      isDragging = true;
-      canvas.setPointerCapture(e.pointerId);
-      const pt = getCanvasCoords(e.clientX, e.clientY);
-      dragStart = { x: pt.x, y: pt.y, sx: state.subjectX, sy: state.subjectY };
-    });
-
-    canvas.addEventListener('pointermove', e => {
-      if (!isDragging) return;
-      const pt = getCanvasCoords(e.clientX, e.clientY);
-      state.subjectX = Math.max(-450, Math.min(450, Math.round(dragStart.sx + (pt.x - dragStart.x))));
-      state.subjectY = Math.max(-450, Math.min(450, Math.round(dragStart.sy + (pt.y - dragStart.y))));
-      els.rangeSubjectX.value = state.subjectX;
-      els.valSubjectX.textContent = state.subjectX;
-      els.rangeSubjectY.value = state.subjectY;
-      els.valSubjectY.textContent = state.subjectY;
-      renderCard();
-    });
-
-    canvas.addEventListener('pointerup', e => {
-      if (isDragging) {
-        isDragging = false;
-        canvas.releasePointerCapture(e.pointerId);
-        saveState();
+    document.getElementById('btnQuoteMode').addEventListener('click', () => {
+      state.mode = state.mode === 'quote' ? 'news' : 'quote';
+      if (state.mode === 'quote') {
+        state.brandLang = 'bn';
       }
-    });
-
-    document.getElementById('btnReset').addEventListener('click', () => {
-      state = { ...DEFAULT_STATE };
-      subjectImg = null;
-      els.fileSubject.value = '';
-      els.btnClearSubject.classList.add('hidden');
+      const contentTab = document.querySelector('.tab-btn[data-tab="content"]');
+      if (contentTab) contentTab.click();
       syncInputsFromState();
       saveState();
       renderCard();
-      showToast('Reset to default template');
     });
 
     document.getElementById('btnDownload').addEventListener('click', () => {
       const link = document.createElement('a');
-      link.download = `kagoj-news-card-${Date.now()}.png`;
+      const prefix = state.mode === 'quote' ? 'kagoj-quote-card' : 'kagoj-news-card';
+      link.download = `${prefix}-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
       showToast('Downloaded HD PNG');
